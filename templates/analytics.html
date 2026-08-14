@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Platform Analytics — Research Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  /* --- GLOBAL VARIABLES & BASE CSS --- */
+  :root {
+    --navy: #0a0f1e; --navy2: #0d1528; --navy3: #111e38;
+    --card: #0f1c35; --border: #1a2d50;
+    --teal: #00d4b4; --teal2: #00b89a; --teal-dim: #00d4b420;
+    --teal-glow: 0 0 40px #00d4b430;
+    --amber: #f59e0b; --amber-dim: #f59e0b18;
+    --text: #e8eef8; --muted: #6b82a8; --muted2: #3d5278;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy); color: var(--text);
+    font-family: 'Inter', sans-serif; min-height: 100vh;
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px; opacity: 0.15;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* --- NAVBAR CSS --- */
+  nav {
+    position: sticky; top: 0; z-index: 1000;
+    display: flex; align-items: center; gap: 24px;
+    padding: 0 40px; height: 64px;
+    background: #0a0f1eee; backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--teal); text-decoration: none; white-space: nowrap; }
+  .nav-logo span { color: var(--text); }
+  .nav-search { flex: 1; max-width: 560px; display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
+  .nav-search:focus-within { border-color: var(--teal); box-shadow: var(--teal-glow); }
+  .nav-search select { background: transparent; border: none; color: var(--teal); font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; outline: none; cursor: pointer; padding-left: 14px; }
+  .nav-search select option { background: var(--card); }
+  .nav-search input { flex: 1; background: none; border: none; outline: none; padding: 10px 0; padding-left: 10px; border-left: 1px solid var(--border); font-size: 0.92rem; color: var(--text); font-family: 'Inter', sans-serif; }
+  .nav-search input::placeholder { color: var(--muted2); }
+  .nav-search button { background: var(--teal); border: none; padding: 0 20px; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.82rem; color: var(--navy); transition: background 0.2s; }
+  .nav-search button:hover { background: var(--teal2); }
+  .nav-links { margin-left: auto; display: flex; gap: 24px; align-items: center; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-active { color: var(--teal) !important; }
+  .nav-btn { background: var(--teal); color: var(--navy) !important; padding: 7px 16px; border-radius: 8px; font-weight: 600 !important; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted2); }
+
+  /* --- ANALYTICS SPECIFIC CSS --- */
+  .page { 
+    width: 90%; max-width: 1100px; margin: 40px auto; 
+    padding: 0; position: relative; z-index: 1; 
+  }
+  
+  .header { margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+  .header h1 { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 2.2rem; color: var(--text); margin-bottom: 8px; letter-spacing: -0.5px; }
+  .header p { color: var(--muted); font-size: 1rem; }
+
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+  @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+  .dash-panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+  .panel-header {
+    background: var(--navy3); padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .panel-header h2 { font-size: 1.1rem; font-weight: 700; color: var(--text); letter-spacing: 0.5px; margin: 0; }
+
+  .list-container { overflow-y: auto; max-height: 450px; padding: 0 24px; }
+  .list-row {
+    display: flex; align-items: center; gap: 16px; padding: 16px 0;
+    border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; transition: opacity 0.2s;
+  }
+  .list-row:last-child { border-bottom: none; }
+  .list-row:hover { opacity: 0.7; }
+
+  .rank-box {
+    width: 36px; height: 36px; border-radius: 8px; background: var(--navy);
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 800; color: var(--muted); flex-shrink: 0;
+  }
+  .list-row:nth-child(1) .rank-box { background: #ffd70015; border-color: #ffd70050; color: #ffd700; }
+  .list-row:nth-child(2) .rank-box { background: #c0c0c015; border-color: #c0c0c050; color: #c0c0c0; }
+  .list-row:nth-child(3) .rank-box { background: #cd7f3215; border-color: #cd7f3250; color: #cd7f32; }
+
+  .info-col { flex: 1; min-width: 0; } 
+  .info-title { font-size: 0.95rem; font-weight: 700; line-height: 1.4; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+  .info-meta { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  
+  .count-badge { background: var(--teal-dim); color: var(--teal); border: 1px solid #00d4b430; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+  .type-badge { background: var(--navy3); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 0.7rem; color: var(--amber); margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="/">Research Portal</a>
+  <form class="nav-search" action="/search" method="GET" id="globalNavSearchForm">
+    <select id="globalSearchType" onchange="updateGlobalSearch()">
+      <option value="papers">Papers</option>
+      <option value="authors">Authors</option>
+    </select>
+    <input name="q" type="text" value="{{ query if query is defined else '' }}" placeholder="Search database..." autocomplete="off"/>
+    <button type="submit">Go</button>
+  </form>
+  <div class="nav-links">
+    {% if session.role == 'admin' %}
+      <a href="/admin">Admin</a>
+    {% endif %}
+    <a href="/analytics" class="nav-active">Analytics</a>
+    {% if session.get('username') %}
+      <a href="/for-you">For You</a>
+      <a href="/profile">{{ session.username }}</a>
+      <a href="/logout">Logout</a>
+    {% else %}
+      <a href="/login">Login</a>
+      <a href="/signup" class="nav-btn">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="page">
+  <div class="header">
+    <h1>Platform Analytics</h1>
+    <p>Explore actionable insights into academic venues, leading authors, and the most heavily researched papers.</p>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dash-panel" style="padding: 0;">
+      <div class="panel-header" style="margin-bottom: 0;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--teal)" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+        <h2>Top 10 Most Viewed Papers</h2>
+      </div>
+      <div class="list-container">
+        {% if top_viewed_papers %}
+          {% for p in top_viewed_papers %}
+          <a href="/paper/{{ p.paper_id }}" class="list-row">
+            <div class="rank-box">#{{ loop.index }}</div>
+            <div class="info-col">
+              <div class="info-title">{{ p.title }}</div>
+              <div class="info-meta">{{ p.venue_name if p.venue_name else 'Unknown Venue' }} • {{ p.publication_year }}</div>
+            </div>
+            <div class="count-badge">{{ "{:,}".format(p.view_count) }} Views</div>
+          </a>
+          {% endfor %}
+        {% else %}
+          <div style="padding: 40px; text-align: center; color: var(--muted);">No reading data available yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dash-panel" style="padding: 0;">
+      <div class="panel-header" style="margin-bottom: 0;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--amber)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+        <h2>Most Popular Venues</h2>
+      </div>
+      <div class="list-container">
+        {% if top_venues %}
+          {% for v in top_venues %}
+          <div class="list-row">
+            <div class="rank-box">#{{ loop.index }}</div>
+            <div class="info-col">
+              <div class="info-title">{{ v.name }}</div>
+              <div class="info-meta">
+                <span class="type-badge">{{ v.type }}</span>
+              </div>
+            </div>
+            <div class="count-badge">{{ "{:,}".format(v.count) }} Papers</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="padding: 40px; text-align: center; color: var(--muted);">No venue data available yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dash-panel" style="padding: 0;">
+      <div class="panel-header" style="margin-bottom: 0;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ff6b6b" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <h2>Most Cited Authors</h2>
+      </div>
+      <div class="list-container">
+        {% if top_cited_authors %}
+          {% for a in top_cited_authors %}
+          <div class="list-row">
+            <div class="rank-box">#{{ loop.index }}</div>
+            <div class="info-col">
+              <div class="info-title">{{ a.name }}</div>
+            </div>
+            <div class="count-badge" style="color: #ff6b6b; border-color: #ff6b6b50;">{{ "{:,}".format(a.count) }} Cites</div>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dash-panel" style="padding: 0;">
+      <div class="panel-header" style="margin-bottom: 0;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00b89a" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        <h2>Most Viewed Authors</h2>
+      </div>
+      <div class="list-container">
+        {% if top_viewed_authors %}
+          {% for a in top_viewed_authors %}
+          <div class="list-row">
+            <div class="rank-box">#{{ loop.index }}</div>
+            <div class="info-col">
+              <div class="info-title">{{ a.name }}</div>
+            </div>
+            <div class="count-badge" style="color: #00b89a; border-color: #00b89a50;">{{ "{:,}".format(a.count) }} Views</div>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateGlobalSearch() {
+    const type = document.getElementById('globalSearchType').value;
+    document.getElementById('globalNavSearchForm').action = type === 'authors' ? '/search_authors' : '/search';
+  }
+</script>
+
+</body>
+</html>

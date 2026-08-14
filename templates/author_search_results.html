@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Authors: {{ query }} — Author Search{% endblock %}
+
+{% block extra_css %}
+  .page { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; padding: 40px 24px; }
+
+  .results-header { margin-bottom: 24px; font-size: 0.88rem; color: var(--muted); }
+  .results-header strong { color: var(--text); }
+  .query-highlight { color: var(--teal); font-weight: 700; }
+
+  .result-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px 28px; margin-bottom: 16px;
+    text-decoration: none; color: inherit; display: block;
+    transition: all 0.2s; position: relative; overflow: hidden;
+    animation: fadeIn 0.3s ease both;
+  }
+  .result-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--teal); opacity: 0; transition: opacity 0.2s;
+  }
+  .result-card:hover { border-color: #00d4b450; transform: translateX(4px); box-shadow: 0 8px 32px #00000030; }
+  .result-card:hover::before { opacity: 1; }
+
+  .author-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--teal-dim); color: var(--teal);
+    font-weight: 800; font-size: 1.2rem; margin-right: 16px; border: 1px solid #00d4b430;
+  }
+
+  .result-title { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; margin-bottom: 16px; }
+  .result-meta { display: flex; align-items: center; gap: 20px; }
+  .meta-pill { font-size: 0.85rem; color: var(--muted); }
+  .cite-pill {
+    margin-left: auto; background: var(--teal-dim); border: 1px solid #00d4b430;
+    border-radius: 100px; padding: 4px 14px; font-size: 0.8rem; color: var(--teal); font-weight: 600;
+  }
+
+  .no-results { text-align: center; padding: 80px 24px; color: var(--muted); }
+  .no-results h2 { font-size: 1.5rem; margin-bottom: 12px; color: var(--text); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="results-header">
+    <strong>{{ results|length }}</strong> authors found for <span class="query-highlight">"{{ query }}"</span>
+  </div>
+
+  {% if results %}
+    {% for author in results %}
+    <a class="result-card" href="/author/{{ author.author_id }}">
+      <div class="result-title">
+        <div class="author-icon">{{ author.name[0].upper() }}</div>
+        {{ author.name }}
+      </div>
+      <div class="result-meta">
+        <div class="meta-pill">Publications: <strong>{{ author.total_papers }}</strong></div>
+        <div class="cite-pill">↑ {{ author.total_citations }} Total Citations</div>
+      </div>
+    </a>
+    {% endfor %}
+  {% else %}
+    <div class="no-results">
+      <h2>No authors found</h2>
+      <p>Check the spelling or try searching for papers instead.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+// Pre-select "Authors" in the global nav search dropdown on this page
+document.addEventListener('DOMContentLoaded', function() {
+  const sel = document.getElementById('globalSearchType');
+  if (sel) {
+    sel.value = 'authors';
+    updateGlobalSearch();
+  }
+  const input = document.querySelector('.nav-search input[name="q"]');
+  if (input && !input.value) input.value = '{{ query }}';
+});
+{% endblock %}
